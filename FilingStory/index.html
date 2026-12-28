@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8f5">
+<title>FilingStory — Understand company filings</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="#top" aria-label="FilingStory home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 5h11l5 5v17H8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 5v6h5M12 21l4-5 3 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Filing<span class="brand-accent">Story</span><small>COMPANY INTELLIGENCE</small></span></a>
+<nav aria-label="Page sections"><a href="#summary">Overview</a><a href="#financials">Financials</a><a href="#timeline">Timeline</a><a href="#quality">Data quality</a></nav>
+<button class="button primary" id="openInput"><span aria-hidden="true">＋</span> Load JSON</button>
+</div></header>
+<main class="page" id="top">
+<div id="loading" class="state card" role="status"><div class="spinner"></div><h1>Preparing FilingStory</h1><p id="loadStatus">Starting the local Python engine…</p></div>
+<div id="empty" class="state card" hidden><span class="state-icon" aria-hidden="true">↥</span><h1 id="emptyTitle">Bring a company’s story to life</h1><p id="emptyDescription">Upload a company filings JSON or paste the raw records. We’ll turn them into a clear overview, financial chart, timeline and data quality report.</p><div class="actions"><button class="button primary" id="emptyUpload">Upload or paste JSON</button><button class="button secondary" id="emptySample">Load sample</button></div></div>
+<div id="error" class="state card" hidden role="alert"><span class="state-icon alert" aria-hidden="true">!</span><h1>We couldn’t read this file</h1><p id="errorMessage"></p><div class="actions"><button class="button primary" id="errorInput">Try another JSON</button><button class="button secondary" id="errorSample">Reset to sample</button></div></div>
+<div id="dashboard" hidden>
+ <div class="workspace-bar"><div class="source-status"><span class="online-dot"></span><span id="dataSource">Sample data</span><span class="dot-divider">·</span><span id="recordCount"></span></div><button class="text-button" id="resetSample">Reset to sample</button></div>
+ <nav class="mobile-nav" aria-label="Jump to section"><a href="#summary">Overview</a><a href="#financials">Financials</a><a href="#timeline">Timeline</a><a href="#quality">Data quality</a></nav>
+ <section id="summary" aria-labelledby="companyName">
+  <div class="hero">
+   <div class="company-heading"><div class="company-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 27V10h12v17M19 15h6v12M5 27h23M11 14h4m-4 4h4m-4 4h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="company-text"><div class="eyebrow">COMPANY OVERVIEW</div><h1 id="companyName"></h1><div class="company-meta" id="companyMeta"></div></div></div>
+   <div class="data-badge" id="datasetBadge"></div>
+  </div>
+  <div class="stat-grid" id="statGrid"></div>
+  <div class="story card">
+   <div class="story-main"><div class="eyebrow with-icon"><span class="spark" aria-hidden="true">✦</span> THE 60-SECOND STORY</div><h2 id="storyHeadline">What happened overall</h2><p id="storyText"></p><div class="source-line" id="storySources"></div></div>
+   <div class="story-aside"><div class="eyebrow">DATA CONFIDENCE</div><div class="confidence-title" id="confidenceTitle"></div><p id="confidenceText"></p><a class="inline-link" href="#quality">Review data issues <span aria-hidden="true">↗</span></a></div>
+  </div>
+  <p class="dataset-note" id="datasetNote" hidden></p>
+ </section>
+ <section id="financials" class="section" aria-labelledby="financialTitle">
+  <div class="section-heading"><div><h2 id="financialTitle">Financial performance</h2><p>Revenue, profit or loss, and year-on-year changes.</p></div><div class="toggle" aria-label="Currency unit"><button data-unit="lakhs" aria-pressed="true">₹ Lakh</button><button data-unit="crores" aria-pressed="false">₹ Crore</button></div></div>
+  <div class="financial-grid">
+   <div class="card chart-card">
+    <div class="chart-toolbar"><div class="chart-legend" id="chartLegend"></div><div class="toggle small" aria-label="Chart metric"><button data-mode="amount" aria-pressed="true">Amounts</button><button data-mode="growth" aria-pressed="false">YoY %</button></div></div>
+    <div class="chart-meta"><span id="axisLabel">₹ in lakhs</span><span id="chartRange"></span></div>
+    <div class="chart-wrap" id="chartWrap" aria-label="Interactive financial chart"></div>
+    <div class="chart-controls"><div class="chart-nav"><button class="icon-button" id="chartPrev" aria-label="Earlier financial years">←</button><button class="icon-button" id="chartNext" aria-label="Later financial years">→</button></div><label class="select-label" for="yearSelect">Financial year</label><select id="yearSelect" aria-label="Select financial year"></select></div>
+    <p class="chart-footnote">Dashed placeholders mark missing or unavailable data. Select any year to inspect its figures and source.</p>
+   </div>
+   <aside class="card year-card" id="yearCard" aria-live="polite"></aside>
+  </div>
+  <details class="card table-card" id="financialDetails"><summary>View financial data table <span class="muted">All reported years and sources</span></summary><div id="financialTable"></div><div class="pagination" id="financialPagination"></div></details>
+ </section>
+ <section id="timeline" class="section" aria-labelledby="timelineTitle">
+  <div class="section-heading"><div><h2 id="timelineTitle">Filing timeline</h2><p>Corporate events in filing-date order. Each event links back to its original record.</p></div><span class="count-pill" id="timelineCount"></span></div>
+  <div class="card timeline-card"><div class="timeline-toolbar"><label class="select-label" for="timelineFilter">Filter</label><select id="timelineFilter"><option value="all">All filing types</option></select><span class="muted" id="timelinePageInfo"></span></div><div id="timelineList"></div><div class="pagination" id="timelinePagination"></div></div>
+ </section>
+ <section id="quality" class="section" aria-labelledby="qualityTitle">
+  <div class="section-heading"><div><h2 id="qualityTitle">Data quality &amp; issues</h2><p>Every detected issue retains its source and how it was handled.</p></div><span class="count-pill" id="issueCount"></span></div>
+  <div class="quality-grid" id="qualitySummary"></div>
+  <div class="card quality-card"><div class="quality-toolbar"><div class="toggle small quality-filters" aria-label="Filter issues"><button data-issue="all" aria-pressed="true">All</button><button data-issue="critical" aria-pressed="false">Critical</button><button data-issue="warning" aria-pressed="false">Warnings</button><button data-issue="info" aria-pressed="false">Notes</button></div><span class="muted" id="issuePageInfo"></span></div><div id="issueList"></div><div class="pagination" id="issuePagination"></div></div>
+  <div class="privacy-note"><span aria-hidden="true">◇</span><span><strong>Private by design.</strong> Your JSON stays in this browser. The findings describe supplied records, not verified MCA or statutory compliance status.</span></div>
+ </section>
+</div>
+<footer><div><strong>FilingStory</strong><span> · Make sense of company filings.</span></div><span>Local processing · No account or API key</span></footer>
+</main>
+<dialog id="inputDialog" class="dialog"><form method="dialog" class="dialog-header"><div><h2>Load company filings</h2><p>Choose a local JSON file or paste its contents.</p></div><button value="close" class="icon-button" aria-label="Close upload panel">×</button></form>
+<div class="dialog-body"><label class="dropzone" id="dropzone"><input type="file" id="fileInput" accept=".json,application/json"><span class="upload-symbol">↑</span><strong>Choose a JSON file</strong><span>or drop it here · up to 10 MB</span></label><div class="or-label">OR PASTE JSON</div><label for="jsonInput" class="sr-only">Paste JSON</label><textarea id="jsonInput" placeholder='{"company": "Company name", "filings": [...]}' spellcheck="false"></textarea><p class="muted small-text">The file is processed locally with Python. It is never uploaded.</p><button class="button primary full" id="analysePaste">Analyze pasted JSON</button><div class="dialog-actions"><button class="text-button" id="dialogSample">Reset to sample</button><button class="text-button" id="clearData">Clear data</button></div></div></dialog>
+<dialog id="sourceDialog" class="dialog source-dialog"><form method="dialog" class="dialog-header"><div><h2 id="sourceTitle">Source record</h2><p id="sourceSubtitle">Original JSON</p></div><button value="close" class="icon-button" aria-label="Close source record">×</button></form><div class="dialog-body" id="sourceBody"></div></dialog>
+<script src="app.js" type="module"></script>
+</body></html>
